@@ -1,20 +1,27 @@
 <?php
-namespace App\Backend;
+namespace App\Kipedreiro;
+require_once __DIR__.'/../vendor/autoload.php';
+use App\Backend\Rotas\Rotas;
 
-require __DIR__ .'/../vendor/autoload.php';
+$rotas = Rotas::get();
 
-// use App\Backend\Controllers\UsuarioController;
-// var_dump($_SERVER['REQUEST_URI']);
-// echo "\n\n\n\n";
-// var_dump($_REQUEST["REQUEST_METHOD"]);
-// exit;
-if(($_SERVER['REQUEST_URI']) =="/backend/buscaUsuarios" && $_SERVER["REQUEST_METHOD"] == "GET")
-{
-    $controller = new UsuarioController();
-    $resultado = $controller->index();
-    var_dump($resultado);
-}else{
-    echo "rota n encontrada";
+
+$metodoHttp = $_SERVER["REQUEST_METHOD"];
+$rota = $_SERVER["REQUEST_URI"];
+if(array_key_exists($rota, $rotas[$metodoHttp]) === false){
+    http_response_code(404);
+    echo "Página nao encontrada";
+    exit;
 }
-
-
+// retorno string para separar em partes
+$partes = explode("@", $rotas[ $metodoHttp ][ $rota ] );
+$nomeController = $partes[0];
+$metodoController = $partes[1];
+$nomeCompletoController = "App\\Backend\\Controllers\\" . $nomeController;
+if(!class_exists($nomeCompletoController)){
+    http_response_code(500);
+    echo "O controlador não encontrado";
+    exit;
+}
+$controller = new $nomeCompletoController();
+$controller->$metodoController();
