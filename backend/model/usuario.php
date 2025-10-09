@@ -16,18 +16,23 @@ class Usuario{
     private $db;
     //construtor inicializa a classe e/ou atributos
     public function __construct($db){
-        $this->nome_usuario = 'lucas';
-        $this->db = $db;
+                $this->db = $db;
     }
 
 /* Executa uma instrução preparada passando um array de valores */
 function buscaUsuarios(){
     
-    $sql = 'SELECT nome_usuario, email_usuario FROM tbl_usuario';
-    $statment = $this->db->prepare($sql, [PDO::ATTR_CURSOR => PDO::CURSOR_FWDONLY]);
+    $sql = 'SELECT * FROM tbl_usuario';
+    $statment = $this->db->prepare($sql);
     $statment->execute();
-    return $resultado = $statment->fetchAll();
+     return $statment->fetchAll(PDO::FETCH_ASSOC);
+}
 
+function totalDeUsuarios(){
+    $sql = 'SELECT COUNT(*) as total FROM tbl_usuario';
+    $statment = $this->db->prepare($sql);
+    $statment->execute();
+    return $statment->fetch(PDO::FETCH_COLUMN);
 }
 function buscaUsuarioPorEmail($email = ''){
     $sql = 'SELECT nome_usuario, email_usuario FROM tbl_usuario WHERE email_usuario = :email';
@@ -37,15 +42,24 @@ function buscaUsuarioPorEmail($email = ''){
     return $resultado = $statment->fetchAll();
     
 }
-function RegistraUsuario( $nome, $email, $senha){
+function buscaUsuarioPorID($id){
+    $sql = 'SELECT * FROM tbl_usuario WHERE id_usuario = :id_usuario';
+    $statment = $this->db->prepare($sql);
+    $statment->bindParam(':id_usuario', $id);
+    $statment->execute();
+    return $statment->fetchAll(PDO::FETCH_ASSOC);
+    
+}
+function RegistraUsuario( $nome, $email, $senha, $tipo_usuario, $status_usuario, $foto ){
     $sql = 'INSERT INTO tbl_usuario (nome_usuario, email_usuario, senha_usuario) 
     VALUES (:nome, :email, :senha)';
     $statment = $this->db->prepare($sql);
     $statment->bindParam(':nome', $nome);
     $statment->bindParam(':email', $email);
-    $statment->bindParam(':senha',password_hash( $senha, PASSWORD_bCRYPT));
+    $statment->bindParam(':senha',password_hash( $senha, 'PASSWORD_bCRYPT'));
     $statment->bindParam(':tipo', $tipo_usuario);
     $statment->bindParam(':status', $status_usuario);
+    $statment->bindParam(':foto', $foto);
     if($statment->execute()){
         return $this->db->lastInsertId();
         } else {
@@ -85,13 +99,14 @@ function atualizarUsuario($id, $nome, $email, $senha = null, $tipo = null, $stat
         $stmt->bindParam(':id', $id);
         return $stmt->execute();
     }
-}
+
 function buscaUsuariosPorID($id){
     $sql = 'SELECT nome_usuario, email_usuario FROM tbl_usuario WHERE id_usuario = :id';
     $statment = $this->db->prepare($sql);
     $statment->bindParam(':id', $id);
     return $statment->execute();
     
+}
 }
 
 // $ok = RegistraUsuario($db, 'João Silva', 'joaosilva@kkkkk.com', '123456');

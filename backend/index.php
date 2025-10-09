@@ -1,7 +1,29 @@
 <?php
 namespace App\Kipedreiro;
 require_once __DIR__.'/../vendor/autoload.php';
+
+use Bramus\Router\Router;
 use App\Backend\Rotas\Rotas;
+
+$router = new Router();
+$rotas = Rotas::get();
+$router->setNamespace('\App\Backend\Controllers');
+
+foreach ($rotas as $metodoHttp => $rota) {
+    foreach ($rota as $uri => $acao) {
+        $metodoBramus = strtolower($metodoHttp);
+        $router->{$metodoBramus}($uri, $acao);
+    }
+}
+
+$router->set404(function (){
+    header($_SERVER['SERVER_PROTOCOL'] . ' 404 Not Found');
+    echo '404, Rota não Encontrada!';
+});
+
+if (!isset($_SESSION)) {
+    session_start();
+}
 
 $rotas = Rotas::get();
 

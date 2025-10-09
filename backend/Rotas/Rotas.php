@@ -12,13 +12,14 @@ class Rotas
         "/backend/usuarios" => "UsuarioController@index",
         "/backend/usuario/listar" => "UsuarioController@viewListarUsuarios",
         "/backend/usuario/criar" => "UsuarioController@viewCriarUsuarios",
-        "/backend/usuario/editar" => "UsuarioController@viewEditarUsuarios",
-        "/backend/usuario/excluir" => "UsuarioController@viewExcluirUsuarios",
+        "/backend/usuario/editar/{id}" => "UsuarioController@viewEditarUsuarios",
+        "/backend/usuario/excluir/{id}" => "UsuarioController@viewExcluirUsuarios",
+        "/usuario/{id}/relatorio/{data1}/{data2}" => "UsuarioController@relatorioUsuario",
     ],
     "POST" =>[
         "backend/usuarios/salvar" => "UsuarioController@salvarUsuario",
-        "backend/usuarios/atualizar" => "UsuarioController@atualizarUsuario",
-        "backend/usuarios/deletar" => "UsuarioController@deletarUsuario",
+        "backend/usuarios/atualizar/{id}" => "UsuarioController@atualizarUsuario",
+        "backend/usuarios/deletar/{id}" => "UsuarioController@deletarUsuario",
     ]
         ];
     }
